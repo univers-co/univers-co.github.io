@@ -1177,6 +1177,104 @@ function montrerErreur(msg){var st=document.getElementById('status');if(st)st.in
 window.addEventListener('error',function(e){montrerErreur(e.message||'erreur inconnue');});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;montrerErreur((r&&(r.message||r.code))||r);});
 try{
+/* Signature sonore d'UNIVERS C.O : l'eau et la technologie, fabriquées sur le téléphone (Web Audio, aucun fichier).
+   SONS.jouer(nom) — nom : signature (ouverture), goutte (boutons), enregistre (écriture réussie), erreur.
+   Réglage dans Menu › Mon compte (lsGet('sons')) ; sur iPhone, rien ne sonne avant le premier toucher. */
+const SONS = (function () {
+  let ac = null, signatureFaite = false;
+  const actif = () => { try { return localStorage.getItem('dx.sons') !== 'false'; } catch (e) { return true; } };
+  function contexte() {
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ac = new C(); } catch (e) { return null; } }
+    if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+  function sortie(g, vers) { const n = ac.createGain(); n.gain.value = g; n.connect(vers || ac.destination); return n; }
+  // Écho léger, comme une goutte dans un bassin
+  function echo(g, delai) {
+    const entree = ac.createGain(), d = ac.createDelay(1), fb = ac.createGain(), mouille = ac.createGain(), f = ac.createBiquadFilter();
+    d.delayTime.value = delai || 0.17; fb.gain.value = 0.3; mouille.gain.value = g; f.type = 'lowpass'; f.frequency.value = 2400;
+    entree.connect(ac.destination); entree.connect(d); d.connect(f); f.connect(fb); fb.connect(d); f.connect(mouille); mouille.connect(ac.destination);
+    return entree;
+  }
+  // La goutte : une sinusoïde dont la hauteur remonte très vite (le « plic » de l'eau), plus un tout petit impact
+  function goutte(t, f, g, vers, duree) {
+    const o = ac.createOscillator(), e = ac.createGain(); duree = duree || 0.12;
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.3, t + duree * 0.4);
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + 0.004); e.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    o.connect(e); e.connect(vers || ac.destination); o.start(t); o.stop(t + duree + 0.03);
+    impact(t, g * 0.25, vers);
+  }
+  function impact(t, g, vers) {
+    const n = Math.floor(ac.sampleRate * 0.012), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), e = sortie(g, vers); s.buffer = b; f.type = 'highpass'; f.frequency.value = 3000;
+    s.connect(f); f.connect(e); s.start(t);
+  }
+  // Ruissellement : souffle filtré qui glisse (l'eau qui coule, les données qui circulent)
+  function flot(t, duree, g, f0, f1, vers) {
+    const n = Math.floor(ac.sampleRate * duree), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), e = ac.createGain(); s.buffer = b;
+    f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + duree);
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + duree * 0.4); e.gain.linearRampToValueAtTime(0, t + duree);
+    s.connect(f); f.connect(e); e.connect(vers || ac.destination); s.start(t); s.stop(t + duree + 0.02);
+  }
+  // Note de verre (cristal numérique) : partiels légèrement inharmoniques
+  function cristal(t, f, g, vers, duree) {
+    const out = sortie(g, vers); duree = duree || 0.9;
+    [[1, 1, duree], [2.76, 0.28, duree * 0.45], [5.4, 0.1, duree * 0.2]].forEach(p => {
+      const o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine'; o.frequency.value = f * p[0];
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(p[1], t + 0.005); e.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
+      o.connect(e); e.connect(out); o.start(t); o.stop(t + p[2] + 0.05);
+    });
+  }
+  // Nappe calme (l'eau qui se repose)
+  function nappe(t, freqs, duree, g, vers) {
+    const f = ac.createBiquadFilter(), e = ac.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2200, t + duree * 0.5);
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + duree * 0.35); e.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    f.connect(e); e.connect(vers || ac.destination);
+    freqs.forEach(fr => [-5, 5].forEach(c => {
+      const o = ac.createOscillator(), m = ac.createGain(); o.type = 'triangle'; o.frequency.value = fr; o.detune.value = c; m.gain.value = 1 / (freqs.length * 2);
+      o.connect(m); m.connect(f); o.start(t); o.stop(t + duree + 0.05);
+    }));
+  }
+  const SON = {
+    // Signature : deux gouttes tombent, l'eau se met à couler, s'allume en notes de cristal et se pose sur un accord
+    signature(t) {
+      const ec = echo(0.34, 0.19);
+      goutte(t, 520, 0.32, ec, 0.16);
+      goutte(t + 0.2, 880, 0.18, ec, 0.12);
+      flot(t + 0.32, 1.0, 0.07, 500, 2600, ec);
+      [587, 880, 1175, 1319].forEach((f, k) => cristal(t + 0.5 + k * 0.1, f, 0.075, ec, 0.8));
+      nappe(t + 0.85, [294, 440, 587, 659], 1.6, 0.16, ec);
+    },
+    goutte(t) { goutte(t, 640 + Math.random() * 140, 0.17, null, 0.11); },
+    enregistre(t) { const ec = echo(0.22); goutte(t, 600, 0.17, ec); goutte(t + 0.1, 950, 0.15, ec); cristal(t + 0.2, 1760, 0.06, ec, 0.6); },
+    erreur(t) { goutte(t, 520, 0.15, null, 0.14); goutte(t + 0.16, 360, 0.15, null, 0.18); }
+  };
+  function jouer(nom, force) {
+    if (!force && !actif()) return;
+    const c = contexte(); if (!c || !SON[nom]) return;
+    try { SON[nom](c.currentTime + 0.02); } catch (e) {}
+    if (nom === 'signature') signatureFaite = true;
+  }
+  // La signature au premier toucher (iPhone : pas de son avant), une goutte ensuite sur chaque bouton
+  const CIBLE = 'button,a[href],summary,[data-a],[data-v],[data-svc],[role="button"],[role="tab"]';
+  document.addEventListener('click', ev => {
+    if (!actif()) return;
+    const b = ev.target.closest && ev.target.closest(CIBLE);
+    if (!b || b.disabled || b.closest('[data-son="non"]')) { contexte(); return; }
+    jouer(signatureFaite ? 'goutte' : 'signature');
+  }, true);
+  // Ordinateur et Android déjà autorisés : la signature dès l'ouverture
+  addEventListener('load', () => { if (!actif()) return; const c = contexte(); if (c && c.state === 'running') jouer('signature'); });
+  return {
+    jouer,
+    actif,
+    regler(v) { try { localStorage.setItem('dx.sons', v ? 'true' : 'false'); } catch (e) {} if (v) jouer('signature', true); }
+  };
+})();
+
 // ================= outils =================
 const DX=window.DX||{};
 const $=id=>document.getElementById(id);
@@ -1213,7 +1311,13 @@ function appelDirect(fn,args){
       .catch(e=>{if(fini)return;fini=true;clearTimeout(t);rej(new Error('RESEAU'));});
   });
 }
+const ECRITURES=/Ecrire$|^api(DocEnvoyer|ChangerCode|Compte|ComptesEquipe|ComptesNouveauxCodes|AnnuaireImporter|CourantePhoto|ImporterDrive)$/;
 function appel(fn){
+  const p=appelBrut.apply(null,arguments);
+  if(ECRITURES.test(fn))p.then(()=>SONS.jouer('enregistre'),()=>SONS.jouer('erreur'));
+  return p;
+}
+function appelBrut(fn){
   const args=Array.prototype.slice.call(arguments,1);
   if(DX.api)return appelDirect(fn,args);
   return new Promise((res,rej)=>{
@@ -1262,7 +1366,7 @@ function appliquerEtat(e,deCache){
 const TABLEAU_VIERGE=$('dx-tableau').innerHTML;
 /** Services du Centre (02/11/2026) : DEXA (état général), DEXI et SDMR (chargés à la demande, gardés sur le téléphone). */
 /** Numéro affiché dans le menu : il permet de vérifier que le téléphone a bien pris la dernière version. */
-const VERSION_APP='32';
+const VERSION_APP='33';
 // Nom affiché : « V3.2 » pour la 32e version (05/11/2026, à sa demande)
 const VERSION_LIB='V'+VERSION_APP.slice(0,-1)+'.'+VERSION_APP.slice(-1);
 const SERVICES_D=['DEXA','DEXI','SDMR'];
@@ -1292,6 +1396,7 @@ function renderSvc(){
   const s=svcCourant();
   z.innerHTML=SERVICES_D.map(x=>`<button type="button" role="tab" aria-selected="${x===s}" class="${x===s?'on':''}" data-svc="${x}">${x}</button>`).join('');
 }
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-a^="sons-"]');if(!b)return;SONS.regler(b.dataset.a==='sons-oui');renderMenu();});
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-svc]');if(!b)return;ui.svc=b.dataset.svc;lsSet('svc',ui.svc);renderSvc();afficherTableau();try{window.scrollTo(0,0);}catch(x){}});
 /** Lance (ou relance, si les données ont changé) le tableau de bord, tel qu'il était dans le fichier HTML. */
 function cleTableau(){const d=ETAT&&donneesTableau();return ETAT?[svcCourant(),d&&d.v,d&&(d.data||[]).length,ETAT.moi&&ETAT.moi.role,ETAT.moi&&ETAT.moi.perimetre,d&&d.annee,d&&d.numMois].join('|'):null;}
@@ -1425,6 +1530,8 @@ function renderMenu(){
   h+=`<section class="dx-carte"><h3>Mon compte</h3><p><b>${esc(m.nom)}</b> · ${esc(m.roleLib)}${m.perimetre?' · '+esc(libPerimetre(m)):''}<br><span class="dx-gris">Identifiant : ${esc(m.id)}</span></p>
     <div id="fidZone">${zoneFaceID()}</div>
     <div class="dx-ligne"><button class="dx-btn" type="button" data-a="changer-code">Changer mon code</button><button class="dx-btn" type="button" data-a="deconnexion">Se déconnecter</button></div></section>`;
+  h+=`<section class="dx-carte"><h3>Sons</h3><p class="dx-gris">Une goutte d’eau sur chaque bouton, la signature d’UNIVERS C.O à l’ouverture.</p>
+    <div class="dx-ligne" data-son="non"><button class="dx-btn${SONS.actif()?' plein':''}" type="button" data-a="sons-oui">🔊&nbsp;Activés</button><button class="dx-btn${SONS.actif()?'':' plein'}" type="button" data-a="sons-non">🔇&nbsp;Coupés</button></div></section>`;
   h+=zoneNotif();
   if(m.role==='admin'){
     const d=ETAT.dernierImport;
