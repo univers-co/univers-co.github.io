@@ -582,6 +582,12 @@ table.pq{border-collapse:collapse;font-size:10px;font-weight:700}
 .dx-sig{display:block;width:100%;height:160px;border:1.5px dashed var(--line);border-radius:10px;background:#fff;touch-action:none;margin-top:4px}
 .dx-tab-bonpret{background:rgba(26,127,75,.1);border-radius:10px;padding:10px 12px;margin:10px 0}.dx-tab-bonpret p{margin:2px 0 8px;font-size:12.5px;overflow-wrap:anywhere}
 .dx-tab-bonpret .dx-btn{text-decoration:none;text-align:center}
+/* Signature de chaque saisie (V3.4) : « ✍️ Saisi par Nom, le … » */
+.dx-signe{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:var(--ink3);font-weight:400;font-style:normal}
+.dx-form>.dx-signe{margin:0 0 4px}
+/* Rapport · Réclamations : en-têtes sur deux lignes si besoin, jamais de chevauchement (09/11/2026) */
+.dx-rap-t th,.dx-rap-t td{vertical-align:top;white-space:normal;hyphens:none}
+.dx-rap-k td .dx-gris{font-size:11.5px}
 </style>
 <script>
 // Témoin de démarrage : prévient la page d'accueil dès que la page s'exécute (elle relance l'ouverture sinon).
@@ -593,7 +599,7 @@ table.pq{border-collapse:collapse;font-size:10px;font-weight:700}
   <form class="dx-login-box" id="cxForm" autocomplete="off">
     <img src="data:image/png;base64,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" alt="" width="72" height="72">
     <h1>UNIVERS C.O</h1>
-    <p class="dx-gris">Tableau de bord DEXA · traitement des réclamations</p>
+    <p class="dx-gris">Plateforme du Centre d’ordonnancement</p>
     <label for="cxId">Identifiant</label>
     <input id="cxId" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="prenom.nom">
     <label for="cxCode">Code personnel</label>
@@ -1290,6 +1296,15 @@ window.dxNouvelleVersion=function(){if($('dxMaj'))return;const d=document.create
 function showMsg(id,text,kind){const m=$(id);if(!m)return;m.hidden=false;m.className='dx-msg'+(kind?' '+kind:'');m.textContent=text;}
 function depuis(t){const mn=Math.round((Date.now()-t)/6e4);if(mn<1)return 'à l\'instant';if(mn<60)return 'il y a '+mn+' min';const h=Math.round(mn/60);if(h<24)return 'il y a '+h+' h';const j=Math.round(h/24);return 'il y a '+j+' jour'+(j>1?'s':'');}
 const dateFr=iso=>iso?new Date(iso).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
+/** Toute saisie est signée du nom de son auteur (règle du 09/11/2026) : « ✍️ Saisi par Nom, le 9 nov. 2026 · modifié par Autre, le 10 nov. 2026 ».
+ *  Rien n'est affiché quand l'auteur n'a pas été enregistré (saisies d'avant la V3.4, reprises) : on n'invente pas de nom. */
+const leSigne=iso=>{const d=iso?new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso)?iso+'T12:00:00':iso):null;return d&&!isNaN(d)?d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';};
+function signature(par,le,modifPar,maj,verbe){
+  const L=[],l1=leSigne(le),l2=leSigne(maj);
+  if(par)L.push((verbe||'Saisi')+' par '+esc(par)+(l1?', le '+esc(l1):''));
+  if(modifPar&&!(modifPar===par&&l2===l1))L.push((L.length?'modifié':'Modifié')+' par '+esc(modifPar)+(l2?', le '+esc(l2):''));
+  return L.length?`<span class="dx-signe">✍️ ${L.join(' · ')}</span>`:'';
+}
 
 // ================= serveur Google Apps Script =================
 const SESSION={jeton:lsGet('jeton',null)};
@@ -1366,7 +1381,7 @@ function appliquerEtat(e,deCache){
 const TABLEAU_VIERGE=$('dx-tableau').innerHTML;
 /** Services du Centre (02/11/2026) : DEXA (état général), DEXI et SDMR (chargés à la demande, gardés sur le téléphone). */
 /** Numéro affiché dans le menu : il permet de vérifier que le téléphone a bien pris la dernière version. */
-const VERSION_APP='33';
+const VERSION_APP='34';
 // Nom affiché : « V3.2 » pour la 32e version (05/11/2026, à sa demande)
 const VERSION_LIB='V'+VERSION_APP.slice(0,-1)+'.'+VERSION_APP.slice(-1);
 const SERVICES_D=['DEXA','DEXI','SDMR'];
@@ -1526,7 +1541,7 @@ function fermerMenu(){$('dx-menu').hidden=true;document.body.classList.remove('d
 const ROLES_LIB={admin:'Administrateur',hierarchie:'Hiérarchie (tout)',direction:'Directeur (sa direction)',agence:'Chef d\'agence (son agence)'};
 function renderMenu(){
   const m=ETAT&&ETAT.moi;if(!m){$('dxMenuCorps').innerHTML='';return;}
-  let h=`<section class="dx-carte"><h3>Aller à</h3><div class="dx-raccourcis">${[['orga','organigramme','Organigramme','#0f7a8a'],['vue','documents','Documents du service','#8a6d3b']].concat(ETAT&&ETAT.mc?[['vue','journal','Journal d’activité','#5a6b7d'],['vue','annuaire','Annuaire','#3d6fd8'],['vue','reunion','Réunions','#14a3a3'],['vue','agenda','Agenda','#eb6834'],['vue','projets','Projets','#d4532a'],['vue','social','Vie du service','#e0457b'],['vue','rapport','Rapport mensuel','#0f7a8a'],['vue','assistant','Allô C.O','#7a5af0']]:[],m.role==='admin'?[['vue','stats','Statistiques d’utilisation','#c2410c']]:[]).map(([act,k,l,co])=>`<button type="button" class="dx-btn" data-a="${act}" data-v="${k}"><span class="dx-ic p" style="background:${co}">${svgI(k)}</span>${l}</button>`).join('')}</div></section>`;
+  let h=`<section class="dx-carte"><h3>Aller à</h3><div class="dx-raccourcis">${[['orga','organigramme','Organigramme','#0f7a8a'],['vue','documents','Documents du service','#8a6d3b'],['vue','tablette','Tablettes','#1a9b5c']].concat(ETAT&&ETAT.mc?[['vue','journal','Journal d’activité','#5a6b7d'],['vue','annuaire','Annuaire','#3d6fd8'],['vue','reunion','Réunions','#14a3a3'],['vue','agenda','Agenda','#eb6834'],['vue','projets','Projets','#d4532a'],['vue','social','Vie du service','#e0457b'],['vue','rapport','Rapport mensuel','#0f7a8a'],['vue','assistant','Allô C.O','#7a5af0']]:[],m.role==='admin'?[['vue','stats','Statistiques d’utilisation','#c2410c']]:[]).map(([act,k,l,co])=>`<button type="button" class="dx-btn" data-a="${act}" data-v="${k}"><span class="dx-ic p" style="background:${co}">${svgI(k)}</span>${l}</button>`).join('')}</div></section>`;
   h+=`<section class="dx-carte"><h3>Mon compte</h3><p><b>${esc(m.nom)}</b> · ${esc(m.roleLib)}${m.perimetre?' · '+esc(libPerimetre(m)):''}<br><span class="dx-gris">Identifiant : ${esc(m.id)}</span></p>
     <div id="fidZone">${zoneFaceID()}</div>
     <div class="dx-ligne"><button class="dx-btn" type="button" data-a="changer-code">Changer mon code</button><button class="dx-btn" type="button" data-a="deconnexion">Se déconnecter</button></div></section>`;
@@ -1561,7 +1576,7 @@ function zoneComptes(){
   if(ui.codeMontre)h+=`<div class="dx-code"><p>Code provisoire de <b>${esc(ui.codeMontre.pour)}</b> :</p><p class="dx-gros">${esc(ui.codeMontre.code)}</p><p>Transmettez-le à la personne avec son identifiant et l'adresse de l'application. Elle choisira son propre code à la première connexion. Ce code ne sera plus affiché.</p><button class="dx-btn petit" type="button" data-a="code-vu">C'est noté</button></div>`;
   h+='<ul class="dx-comptes">'+C.comptes.map(c=>{
     const ed=ui.edition===c.id;
-    return `<li class="${c.actif?'':'inactif'}"><div><b>${esc(c.nom)}</b> <span class="dx-gris">(${esc(c.id)})</span><br>${esc(c.roleLib)}${c.perimetre?' · '+esc(c.perimetre):''}${c.actif?'':' · <b>désactivé</b>'}${c.codeDepart?' · <span class="dx-gris">code provisoire pas encore changé</span>':''}<br><span class="dx-gris">${c.derniere?'Dernière connexion le '+esc(dateFr(c.derniere)):'Jamais connecté'}</span></div>
+    return `<li class="${c.actif?'':'inactif'}"><div><b>${esc(c.nom)}</b> <span class="dx-gris">(${esc(c.id)})</span><br>${esc(c.roleLib)}${c.perimetre?' · '+esc(c.perimetre):''}${c.actif?'':' · <b>désactivé</b>'}${c.codeDepart?' · <span class="dx-gris">code provisoire pas encore changé</span>':''}<br><span class="dx-gris">${c.derniere?'Dernière connexion le '+esc(dateFr(c.derniere)):'Jamais connecté'}</span>${signature(c.creePar,c.cree,c.modifPar,c.maj,'Compte créé')}</div>
       ${ed?formCompte(c):`<div class="dx-ligne"><button class="dx-btn petit" type="button" data-a="c-modifier" data-id="${esc(c.id)}">Modifier</button><button class="dx-btn petit" type="button" data-a="c-code" data-id="${esc(c.id)}">Nouveau code</button>${c.id===ETAT.moi.id?'':`<button class="dx-btn petit${c.actif?' danger':''}" type="button" data-a="${c.actif?'c-desactiver':'c-activer'}" data-id="${esc(c.id)}">${c.actif?'Désactiver':'Réactiver'}</button>`}</div>`}</li>`;}).join('')+'</ul>';
   h+=zoneComptesEquipe();
   h+=ui.edition==='nouveau'?formCompte(null):'<button class="dx-btn" type="button" data-a="c-nouveau">Ajouter un compte</button>';
@@ -1841,7 +1856,7 @@ function quart(iso,q,extra){
   ordreAu(iso).forEach((id,k)=>{if(!base&&codeCycle(k,iso)===q)base=id;});
   const m=(extra&&extra[iso+'|'+q])||(P().modifs||{})[iso+'|'+q];
   // Une modification qui redonne la personne prévue par le cycle n'est pas un remplacement
-  if(m&&!(m.agent===base&&!absence(base,iso)))return {agent:m.agent==='vacant'?null:m.agent,base,modifie:true,motif:m.motif||'',vacant:m.agent==='vacant'};
+  if(m&&!(m.agent===base&&!absence(base,iso)))return {agent:m.agent==='vacant'?null:m.agent,base,modifie:true,motif:m.motif||'',vacant:m.agent==='vacant',par:m.par||'',le:m.le||''};
   if(base&&absence(base,iso))return {agent:null,base,vacant:true,motif:'absence de '+nomAg(base)};
   return {agent:base,base,vacant:!base,motif:''};
 }
@@ -2031,7 +2046,7 @@ function rendreQuarts(){
   jours.forEach(j=>{
     const cl=j===auj?' auj':'',w=versDate(j).getDay();
     h+=`<div class="dx-jour${cl}${w===0||w===6?' we':''}"><span class="dx-jl">${esc(libJour(j))}</span>${['J','N'].map(q=>{const x=quart(j,q);const ed=ui.qEdit&&ui.qEdit.iso===j&&ui.qEdit.q===q;
-      return `<button type="button" class="dx-slot ${q}${x.vacant?' vac':''}${x.modifie?' mod':''}${ed?' sel':''}" ${admin?`data-a="slot" data-j="${j}" data-q="${q}"`:''} title="${esc(x.motif||'')}">${svgI(q==='J'?'soleil':'lune')}<span>${x.agent?esc(nomAg(x.agent)):'À pourvoir'}</span>${x.modifie&&x.agent?'<i>•</i>':''}</button>`;}).join('')}</div>`;
+      return `<button type="button" class="dx-slot ${q}${x.vacant?' vac':''}${x.modifie?' mod':''}${ed?' sel':''}" ${admin?`data-a="slot" data-j="${j}" data-q="${q}"`:''} title="${esc([x.motif,x.par?'modifié par '+x.par:''].filter(Boolean).join(' · '))}">${svgI(q==='J'?'soleil':'lune')}<span>${x.agent?esc(nomAg(x.agent)):'À pourvoir'}</span>${x.modifie&&x.agent?'<i>•</i>':''}</button>`;}).join('')}</div>`;
     if(ui.qEdit&&ui.qEdit.iso===j)h+=editeurSlot(j,ui.qEdit.q);
   });
   h+='</div><p class="dx-gris dx-leg"><span class="dx-pt mod">•</span> remplacement ou échange · <span class="neg">À pourvoir</span> : absence non remplacée'+(admin?' · touchez un quart pour le modifier':'')+'</p>';
@@ -2045,7 +2060,7 @@ function rendreQuarts(){
   // Absences
   const debut=jours[0],fin=jours[jours.length-1];
   const abs=(P().absences||[]).filter(x=>x.au>=debut&&x.du<=fin).sort((a,b)=>a.du.localeCompare(b.du));
-  h+=`<div class="dx-carte"><h3>Absences et congés</h3>${abs.length?abs.map(x=>`<div class="dx-li"><span class="dx-emoji">🏖️</span><span>${esc(nomAg(x.agent))} · ${esc(x.motif)}</span><span class="d">${esc(libJour(x.du))}${x.au!==x.du?' → '+esc(libJour(x.au)):''}</span>${admin?`<button class="dx-btn petit" type="button" data-a="abs-retirer" data-id="${esc(x.id)}">Retirer</button>`:''}</div>`).join(''):'<p class="dx-gris">Aucune absence ce mois-ci.</p>'}
+  h+=`<div class="dx-carte"><h3>Absences et congés</h3>${abs.length?abs.map(x=>`<div class="dx-li"><span class="dx-emoji">🏖️</span><span>${esc(nomAg(x.agent))} · ${esc(x.motif)}${signature(x.par,x.le)}</span><span class="d">${esc(libJour(x.du))}${x.au!==x.du?' → '+esc(libJour(x.au)):''}</span>${admin?`<button class="dx-btn petit" type="button" data-a="abs-retirer" data-id="${esc(x.id)}">Retirer</button>`:''}</div>`).join(''):'<p class="dx-gris">Aucune absence ce mois-ci.</p>'}
     ${admin?formAbsence(debut):''}</div>`;
   if(admin)h+=formCycle(false)+formRotation(mois);
   $('v-quarts').innerHTML=h;
@@ -2053,7 +2068,7 @@ function rendreQuarts(){
 function editeurSlot(j,q){
   const x=quart(j,q),opts=agents().filter(a=>!absence(a.id,j)).sort((a,b)=>(a.fonction==='remplacant'?0:a.fonction==='quart'?1:2)-(b.fonction==='remplacant'?0:b.fonction==='quart'?1:2)||a.nom.localeCompare(b.nom));
   return `<form class="dx-form dx-edit" id="fSlot" data-j="${j}" data-q="${q}"><b>${esc(libLong(j))} · ${esc(libQuart(q))}</b>
-    <span class="dx-gris">Prévu par le cycle : ${x.base?esc(nomAg(x.base)):'personne'}${x.base&&absence(x.base,j)?' (absent)':''}</span>
+    <span class="dx-gris">Prévu par le cycle : ${x.base?esc(nomAg(x.base)):'personne'}${x.base&&absence(x.base,j)?' (absent)':''}</span>${x.modifie?signature(x.par,x.le,null,null,'Quart modifié'):''}
     <label for="slAgent">Confier ce quart à</label><select id="slAgent">${opts.map(a=>`<option value="${esc(a.id)}"${a.id===x.agent?' selected':''}>${esc(a.nom)} · ${esc((P().fonctions||{})[a.fonction]||a.fonction)}</option>`).join('')}</select>
     <label for="slMotif">Motif (facultatif)</label><input id="slMotif" maxlength="80" placeholder="échange, remplacement…" value="${esc(x.modifie?x.motif:'')}">
     <div class="dx-ligne"><button class="dx-btn plein" type="submit">Enregistrer</button>${x.modifie?'<button class="dx-btn" type="button" data-a="slot-cycle">Revenir au cycle</button>':''}<button class="dx-btn" type="button" data-a="slot-vacant">À pourvoir</button><button class="dx-btn" type="button" data-a="slot-annuler">Annuler</button></div></form>`;
@@ -2088,7 +2103,7 @@ function formRotation(mois){
       <label for="rtSort">Qui quitte la rotation</label><select id="rtSort">${o.map(id=>`<option value="${esc(id)}">${esc(nomAg(id))}</option>`).join('')}</select>
       <label for="rtEntre">Qui prend sa place</label><select id="rtEntre">${optionsEquipe(null,o)}</select>
       <button class="dx-btn plein" type="submit">Enregistrer le changement</button></form>
-    ${ch.length?`<h3>Changements enregistrés</h3>${ch.map(x=>`<div class="dx-li"><span>À partir du ${esc(libJour(x.du))} : <b>${esc(nomAg(x.entre))}</b> remplace ${esc(nomAg(x.sort))}</span><button class="dx-btn petit" type="button" data-a="rot-retirer" data-du="${esc(x.du)}" data-sort="${esc(x.sort)}">Retirer</button></div>`).join('')}`:''}</details>`;
+    ${ch.length?`<h3>Changements enregistrés</h3>${ch.map(x=>`<div class="dx-li"><span>À partir du ${esc(libJour(x.du))} : <b>${esc(nomAg(x.entre))}</b> remplace ${esc(nomAg(x.sort))}${signature(x.par,x.le)}</span><button class="dx-btn petit" type="button" data-a="rot-retirer" data-du="${esc(x.du)}" data-sort="${esc(x.sort)}">Retirer</button></div>`).join('')}`:''}</details>`;
 }
 /** Réglage du cycle en binômes, comme le service le dit : « le 2, Félix de jour et Coulibaly de nuit (2 jours) ; le 4, Traoré de jour et Seri de nuit ».
  *  Les 4 personnes donnent l'ordre de rotation [jour 1, jour 2, nuit 1, nuit 2] : avec JJRRNNRR et un décalage de 2,
@@ -2098,7 +2113,7 @@ function formCycle(ouvert){
   const h=c.horaires||{J:['07:30','19:30'],N:['19:30','07:30']},debut=c.debut||isoJ(new Date());
   const choix=(id,k,lib)=>`<label for="cyOrd${k}">${lib}</label><select id="cyOrd${k}" data-ordre="${k}"><option value="">— Choisir —</option>${optionsEquipe(id)}</select>`;
   return `<details class="dx-carte dx-details"${ouvert||ui.cycleOuvert?' open':''}><summary><b>Régler le cycle des quarts</b></summary><form class="dx-form" id="fCycle">
-    <p class="dx-gris">Indiquez les deux binômes de départ. Ensuite, l’application les fait alterner tous les 2 jours, et chacun passe du jour à la nuit avec 2 jours de repos entre les deux, comme sur le programme du service.</p>
+    ${signature(c.modifPar,c.maj,null,null,'Cycle réglé')}<p class="dx-gris">Indiquez les deux binômes de départ. Ensuite, l’application les fait alterner tous les 2 jours, et chacun passe du jour à la nuit avec 2 jours de repos entre les deux, comme sur le programme du service.</p>
     <label for="cyDebut">À partir du</label><input id="cyDebut" type="date" value="${esc(debut)}">
     <fieldset class="dx-binome"><legend>Ce jour-là et le lendemain</legend>${choix(o[0],0,'De jour')}${choix(o[2],2,'De nuit')}</fieldset>
     <fieldset class="dx-binome"><legend>Les 2 jours suivants</legend>${choix(o[1],1,'De jour')}${choix(o[3],3,'De nuit')}</fieldset>
@@ -2127,7 +2142,7 @@ function rendreEquipe(){
     let G=L.filter(a=>a.fonction===f);if(!G.length)return;
     if(f==='quart'){const o=ordreAu(isoJ(now));G=G.sort((a,b)=>(o.indexOf(a.id)<0?99:o.indexOf(a.id))-(o.indexOf(b.id)<0?99:o.indexOf(b.id)));}
     h+=`<div class="dx-carte"><h3>${esc(F[f]||f)}</h3>${G.map(a=>{const ab=absence(a.id,isoJ(now));
-      return ui.agentEdit===a.id?formAgent(a):`<div class="dx-membre">${avatar(a)}<div class="dx-qn-t"><b>${esc(a.nom)}</b><span>${[a.id===cur?'<em class="dx-badge">De quart maintenant</em>':'',ab?'<em class="dx-badge gris">Absent · '+esc(ab.motif)+'</em>':'',a.anniv?'🎂 '+esc(a.anniv.split('-').reverse().join('/')):'',a.compte?'Compte '+esc(a.compte):''].filter(Boolean).join(' · ')}</span></div><div class="dx-contacts">${contacts(a)}${admin?`<button class="dx-btn petit" type="button" data-a="ag-modifier" data-id="${esc(a.id)}">Modifier</button>`:''}</div></div>`;}).join('')}</div>`;
+      return ui.agentEdit===a.id?formAgent(a):`<div class="dx-membre">${avatar(a)}<div class="dx-qn-t"><b>${esc(a.nom)}</b><span>${[a.id===cur?'<em class="dx-badge">De quart maintenant</em>':'',ab?'<em class="dx-badge gris">Absent · '+esc(ab.motif)+'</em>':'',a.anniv?'🎂 '+esc(a.anniv.split('-').reverse().join('/')):'',a.compte?'Compte '+esc(a.compte):''].filter(Boolean).join(' · ')}</span>${signature(a.creePar,a.cree,a.modifPar,a.maj,'Fiche saisie')}</div><div class="dx-contacts">${contacts(a)}${admin?`<button class="dx-btn petit" type="button" data-a="ag-modifier" data-id="${esc(a.id)}">Modifier</button>`:''}</div></div>`;}).join('')}</div>`;
   });
   if(admin)h+=ui.agentEdit==='nouveau'?`<div class="dx-carte">${formAgent(null)}</div>`:'<button class="dx-btn plein dx-large" type="button" data-a="ag-nouveau">Ajouter une personne</button>';
   $('v-equipe').innerHTML=h;
@@ -2221,7 +2236,7 @@ function rendreDocuments(){
   else if(tous.length&&!L.length)h+='<div class="dx-carte"><p class="dx-gris">Aucun document ne correspond à la recherche.</p></div>';
   cats.forEach(c=>{const G=L.filter(x=>x.cat===c);if(!G.length)return;
     h+=`<div class="dx-carte"><h3>${esc(c)}</h3>${G.map(x=>ui.docEdit===x.id?formDoc(x):(()=>{const [ty,co]=typeDoc(x);
-      const sous=[x.desc,x.fichier?taille(x.fichier.taille||0):'Lien',x.le?'Ajouté le '+dateCourte(x.le):''].filter(Boolean).map(esc).join(' · ');
+      const sous=[x.desc,x.fichier?taille(x.fichier.taille||0):'Lien',x.le&&!x.par?'Ajouté le '+dateCourte(x.le):''].filter(Boolean).map(esc).join(' · ')+signature(x.par,x.le,x.modifPar,x.maj,'Ajouté');
       const ouvrir=x.fichier?`<button class="dx-btn petit plein" type="button" data-a="doc-ouvrir" data-id="${esc(x.id)}">Ouvrir</button>`:`<a class="dx-btn petit plein" href="${esc(x.lien)}" target="_blank" rel="noopener">Ouvrir</a>`;
       return `<div class="dx-doc"><span class="dx-doc-t" style="background:${co}">${ty==='LIEN'?svgI('lien'):esc(ty)}</span><div class="dx-qn-t"><b>${esc(x.titre)}</b><span>${sous}</span></div><div class="dx-contacts">${ouvrir}${admin?`<button class="dx-btn petit" type="button" data-a="doc-modifier" data-id="${esc(x.id)}">Modifier</button>`:''}</div></div>`;})()).join('')}</div>`;});
   $('v-documents').innerHTML=h;
@@ -2859,11 +2874,11 @@ const rendreAnnuaireGarde=()=>garderSaisie($('v-annuaire'),rendreAnnuaire);
 
 const estAgence=x=>x.type==='agence';
 function ficheA(x){
-  if(estAgence(x))return ui.annEdit===x.id?formAgenceA(x):`<div class="dx-ann-p"><div class="dx-ann-t"><b>📍 ${esc(x.agence)}</b><span class="dx-ann-f">Agence</span><button class="dx-btn petit dx-ann-mod" type="button" data-a="ann-modifier" data-id="${esc(x.id)}">Modifier</button></div>${[x.tel,x.flotte].filter(Boolean).map(t=>`<div class="dx-ann-nums">${boutonsTel(t,x.agence)||`<span class="dx-gris">${esc(t)}</span>`}</div>`).join('')}</div>`;
+  if(estAgence(x))return ui.annEdit===x.id?formAgenceA(x):`<div class="dx-ann-p"><div class="dx-ann-t"><b>📍 ${esc(x.agence)}</b><span class="dx-ann-f">Agence</span><button class="dx-btn petit dx-ann-mod" type="button" data-a="ann-modifier" data-id="${esc(x.id)}">Modifier</button></div>${[x.tel,x.flotte].filter(Boolean).map(t=>`<div class="dx-ann-nums">${boutonsTel(t,x.agence)||`<span class="dx-gris">${esc(t)}</span>`}</div>`).join('')}${signature(x.creePar,x.cree,x.modifPar,x.maj)}</div>`;
   if(ui.annEdit===x.id)return formContactA(x);
   return `<div class="dx-ann-p"><div class="dx-ann-t"><b class="dx-ann-nom">${esc(nomPropre(x.nom))}</b>${x.fonction?`<span class="dx-ann-f">${esc(x.fonction)}</span>`:''}${x.matricule?`<span class="dx-gris">Mle ${esc(x.matricule)}</span>`:''}
     <button class="dx-btn petit dx-ann-mod" type="button" data-a="ann-modifier" data-id="${esc(x.id)}">Modifier</button></div>
-    ${x.tel?`<div class="dx-ann-nums">${boutonsTel(x.tel,x.nom)||`<span class="dx-gris">${esc(x.tel)}</span>`}</div>`:'<div class="dx-gris dx-ann-sans">Pas de numéro</div>'}</div>`;
+    ${x.tel?`<div class="dx-ann-nums">${boutonsTel(x.tel,x.nom)||`<span class="dx-gris">${esc(x.tel)}</span>`}</div>`:'<div class="dx-gris dx-ann-sans">Pas de numéro</div>'}${signature(x.creePar,x.cree,x.modifPar,x.maj)}</div>`;
 }
 /** Une agence : son nom, la flotte ou les WhatsApp de l'agence (communs à ses agents), puis ses agents. */
 function agenceA(nom,L){
@@ -2897,7 +2912,7 @@ function formContactA(x){
     <label for="anMle">Matricule (facultatif)</label><input id="anMle" maxlength="20" autocomplete="off" autocapitalize="characters" value="${x?esc(x.matricule||''):''}">
     <label for="anTel">Téléphones</label><input id="anTel" inputmode="tel" maxlength="120" autocomplete="off" value="${x?esc(x.tel||''):''}" placeholder="07 00 00 00 00 / 01 00 00 00 00">
     <label for="anFl">Tablette, flotte ou WhatsApp de l’agence (facultatif)</label><input id="anFl" maxlength="200" autocomplete="off" value="${x?esc(x.flotte||''):''}">
-    ${x&&x.modifPar?`<span class="dx-gris">Dernière modification : ${esc(x.modifPar)}, ${esc(new Date(x.maj).toLocaleDateString('fr-FR'))}</span>`:''}
+    ${x?signature(x.creePar,x.cree,x.modifPar,x.maj):''}
     <div class="dx-ligne"><button class="dx-btn plein" type="submit">Enregistrer</button><button class="dx-btn" type="button" data-a="ann-annuler">Annuler</button>${x?`<button class="dx-btn danger" type="button" data-a="ann-retirer" data-id="${esc(x.id)}">Retirer</button>`:''}</div></form>`;
 }
 function formUsineA(u){
@@ -2921,7 +2936,7 @@ function rendreAnnuaire(){
     if(!U.length)h+='<div class="dx-carte"><p>Aucune usine pour l’instant. Elles arrivent avec l’import de « Fichiers Ordonnancement ».</p></div>';
     else if(!L.length)h+='<div class="dx-carte"><p class="dx-gris">Aucune usine ne dessert ce quartier dans l’annuaire.</p></div>';
     L.forEach(u=>{h+=ui.annEdit===u.id?`<div class="dx-carte">${formUsineA(u)}</div>`:`<div class="dx-carte dx-us"><div class="dx-ann-t"><h3>🏭 ${esc(u.nom)}</h3><button class="dx-btn petit dx-ann-mod" type="button" data-a="us-modifier" data-id="${esc(u.id)}">Modifier</button></div>
-      <div class="dx-us-z">${(u.zones||[]).map(z=>`<span${q&&sansAccents(z).includes(q)?' class="on"':''}>${esc(z)}</span>`).join('')}</div></div>`;});
+      <div class="dx-us-z">${(u.zones||[]).map(z=>`<span${q&&sansAccents(z).includes(q)?' class="on"':''}>${esc(z)}</span>`).join('')}</div>${signature(u.creePar,u.cree,u.modifPar,u.maj)}</div>`;});
   }else{
     const parS=s=>C.filter(x=>x.service===s).length;
     h+=`<div class="dx-puces"><button type="button" class="${ui.annService?'':'on'}" data-a="ann-service" data-s="">Tous <span>${C.length}</span></button>${SERVICES_A.filter(s=>parS(s)).map(s=>`<button type="button" class="${ui.annService===s?'on':''}" data-a="ann-service" data-s="${s}">${s} <span>${parS(s)}</span></button>`).join('')}</div>`;
@@ -3062,7 +3077,7 @@ function actionsOuvertes(){const L=[];reunionsA().forEach(x=>(x.actions||[]).for
 function ligneAction(x,a,avecReunion){
   const auj=isoJ(new Date()),retard=a.statut!=='faite'&&a.echeance&&a.echeance<auj;
   return `<div class="dx-act${a.statut==='faite'?' faite':''}${retard?' retard':''}"><button type="button" class="dx-act-c" data-a="reu-action" data-id="${esc(x.id)}" data-ac="${esc(a.id)}" data-f="${a.statut==='faite'?'0':'1'}" aria-label="${a.statut==='faite'?'Rouvrir':'Marquer fait'}">${a.statut==='faite'?'✓':''}</button>
-    <div><b>${esc(a.texte)}</b><span class="dx-gris">${esc(a.respNom||'Sans responsable')}${a.echeance?' · pour le '+esc(jourCourt(a.echeance)):''}${retard?' · <span class="neg">en retard</span>':''}${avecReunion?' · '+esc(x.titre):''}</span></div></div>`;
+    <div><b>${esc(a.texte)}</b><span class="dx-gris">${esc(a.respNom||'Sans responsable')}${a.echeance?' · pour le '+esc(jourCourt(a.echeance)):''}${retard?' · <span class="neg">en retard</span>':''}${avecReunion?' · '+esc(x.titre):''}</span>${a.statut==='faite'?signature(a.faitPar,a.faitLe,null,null,'Faite'):''}</div></div>`;
 }
 
 // ----- écran Réunions -----
@@ -3097,8 +3112,8 @@ function formCR(x){
 function ficheReunion(x){
   const statut={prevue:'<span class="dx-pill">Prévue</span>',tenue:'<span class="dx-badge">Tenue</span>',annulee:'<span class="dx-badge gris">Annulée</span>'}[x.statut]||'';
   let h=`<button class="dx-btn petit dx-retour" type="button" data-a="reu-liste">‹ Toutes les réunions</button><div class="dx-carte"><div class="dx-ann-t"><h3>${esc(x.titre)}</h3>${statut}</div>
-    <p>${esc(jourLong(x.date).replace(/^./,c=>c.toUpperCase()))}${x.debut?' · '+esc(heuresReu(x)):''}${x.lieu?' · '+esc(x.lieu):''}</p>`;
-  if(x.statut==='annulee')h+=`<p class="dx-gris">Annulée${x.motifAnnulation?' : '+esc(x.motifAnnulation):''}.</p>`;
+    <p>${esc(jourLong(x.date).replace(/^./,c=>c.toUpperCase()))}${x.debut?' · '+esc(heuresReu(x)):''}${x.lieu?' · '+esc(x.lieu):''}</p>${signature(x.nom,x.cree,null,null,'Convocation saisie')}`;
+  if(x.statut==='annulee')h+=`<p class="dx-gris">Annulée${x.motifAnnulation?' : '+esc(x.motifAnnulation):''}.</p>${signature(x.annulePar,x.annuleLe,null,null,'Annulée')}`;
   if(x.statut!=='tenue'){
     h+=`<h4>Ordre du jour</h4>${(x.odj||[]).length?'<ol>'+x.odj.map(p=>`<li>${esc(p)}</li>`).join('')+'</ol>':'<p class="dx-gris">—</p>'}
       <h4>Participants</h4>${(x.participants||[]).map(id=>`<div class="dx-li">${avatar(agent(id),1)}<span>${esc(nomAg(id))}</span>${etiquetteQuart(id,x.date)}</div>`).join('')||'<p class="dx-gris">—</p>'}${x.invites?`<p class="dx-gris">Invités : ${esc(x.invites)}</p>`:''}`;
@@ -3110,7 +3125,7 @@ function ficheReunion(x){
       ${(x.points||[]).map((p,i)=>`<h4>${i+1}. ${esc(p.titre)}</h4>${p.notes?`<p class="dx-cr-n">${esc(p.notes)}</p>`:''}`).join('')}
       ${(x.decisions||[]).length?`<h4>Décisions</h4><ul>${x.decisions.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}
       ${(x.actions||[]).length?`<h4>Actions</h4>${x.actions.map(a=>ligneAction(x,a,false)).join('')}`:''}
-      <p class="dx-gris">Compte rendu par ${esc(x.crPar||'')}${x.crLe?', le '+esc(new Date(x.crLe).toLocaleDateString('fr-FR')):''}.</p>
+      ${signature(x.crPar,x.crLe,null,null,'Compte rendu saisi')}
       <div class="dx-ligne"><button class="dx-btn plein" type="button" data-a="reu-partager-cr" data-id="${esc(x.id)}">Partager le compte rendu</button><button class="dx-btn" type="button" data-a="reu-cr" data-id="${esc(x.id)}">Modifier le compte rendu</button></div>`;
   }
   return h+'</div>';
@@ -3139,18 +3154,18 @@ function rendreReunions(){
 function elementsDuJour(iso){
   const L=[];
   reunionsA().filter(x=>x.date===iso&&x.statut!=='annulee').forEach(x=>L.push({type:'Réunion',titre:x.titre,debut:x.debut,lieu:x.lieu,reu:x.id}));
-  evenementsA().filter(e=>e.date<=iso&&iso<=(e.fin||e.date)).forEach(e=>L.push({type:e.type,titre:e.titre,debut:e.date===iso?e.debut:'',lieu:e.lieu,ev:e.id,suite:e.date!==iso}));
-  (P().absences||[]).filter(x=>x.du<=iso&&iso<=x.au).forEach(x=>L.push({type:'Congé',titre:nomAg(x.agent)+(x.motif?' · '+x.motif:'')}));
+  evenementsA().filter(e=>e.date<=iso&&iso<=(e.fin||e.date)).forEach(e=>L.push({type:e.type,titre:e.titre,debut:e.date===iso?e.debut:'',lieu:e.lieu,ev:e.id,suite:e.date!==iso,par:e.nom,le:e.cree,modifPar:e.modifPar,maj:e.maj}));
+  (P().absences||[]).filter(x=>x.du<=iso&&iso<=x.au).forEach(x=>L.push({type:'Congé',titre:nomAg(x.agent)+(x.motif?' · '+x.motif:''),par:x.par,le:x.le}));
   agents().filter(a=>a.anniv&&a.anniv===iso.slice(5)).forEach(a=>L.push({type:'Anniversaire',titre:'Anniversaire de '+a.nom}));
   return L.sort((a,b)=>(a.debut||'99').localeCompare(b.debut||'99'));
 }
 const pastille=t=>`<span class="dx-ag-pt" style="background:${(TYPES_EV[t]||TYPES_EV.Autre)[0]}"></span>`;
 function listeJour(iso){
   const L=elementsDuJour(iso);
-  return `${ligneQuartsDuJour(iso)}${L.length?L.map(e=>`<div class="dx-li${e.reu||e.ev?' cliquable':''}"${e.reu?` data-a="ag-reu" data-id="${esc(e.reu)}"`:e.ev?` data-a="ag-ev" data-id="${esc(e.ev)}"`:''}><span class="dx-emoji">${(TYPES_EV[e.type]||TYPES_EV.Autre)[1]}</span><span><b>${esc(e.titre)}</b><br><span class="dx-gris">${esc(e.type)}${e.debut?' · '+esc(hFr(e.debut)):''}${e.lieu?' · '+esc(e.lieu):''}${e.suite?' · suite':''}</span></span></div>`).join(''):'<p class="dx-gris">Rien de prévu.</p>'}`;
+  return `${ligneQuartsDuJour(iso)}${L.length?L.map(e=>`<div class="dx-li${e.reu||e.ev?' cliquable':''}"${e.reu?` data-a="ag-reu" data-id="${esc(e.reu)}"`:e.ev?` data-a="ag-ev" data-id="${esc(e.ev)}"`:''}><span class="dx-emoji">${(TYPES_EV[e.type]||TYPES_EV.Autre)[1]}</span><span><b>${esc(e.titre)}</b><br><span class="dx-gris">${esc(e.type)}${e.debut?' · '+esc(hFr(e.debut)):''}${e.lieu?' · '+esc(e.lieu):''}${e.suite?' · suite':''}</span>${signature(e.par,e.le,e.modifPar,e.maj)}</span></div>`).join(''):'<p class="dx-gris">Rien de prévu.</p>'}`;
 }
 function formEvenement(e){
-  return `<div class="dx-carte"><form class="dx-form dx-edit" id="fEv" data-id="${e?esc(e.id):''}"><b>${e?'Modifier l’événement':'Nouvel événement'}</b>
+  return `<div class="dx-carte"><form class="dx-form dx-edit" id="fEv" data-id="${e?esc(e.id):''}"><b>${e?'Modifier l’événement':'Nouvel événement'}</b>${e?signature(e.nom,e.cree,e.modifPar,e.maj):''}
     <label for="evTitre">Titre</label><input id="evTitre" maxlength="100" value="${e?esc(e.titre):''}" placeholder="Visite du DG, formation tablettes…">
     <label for="evType">Type</label><select id="evType">${(AG&&AG.types||['Visite de la Direction','Formation','Échéance','Autre']).map(t=>`<option${(e?e.type:'Autre')===t?' selected':''}>${esc(t)}</option>`).join('')}</select>
     <label for="evDate">Date</label><input id="evDate" type="date" value="${esc(e?e.date:(ui.agJour||isoJ(new Date())))}">
@@ -3296,9 +3311,9 @@ function carteProjet(x){
   const p=avancementPrj(x),g=groupePrj(x),coul=(GROUPES_PRJ.find(v=>v[0]===g)||[])[2],peut=estAdmin()||x.par===ETAT.moi.id;
   return `<div class="dx-carte dx-prj"><h3>${esc(x.titre)}</h3>
     <p class="dx-gris">${x.respNom?'Responsable : '+esc(x.respNom):'Sans responsable'}${x.echeance?' · échéance '+esc(jourCourt(x.echeance)):''} · <b style="color:${coul}">${esc((GROUPES_PRJ.find(v=>v[0]===g)||[])[1]||'')}</b></p>
-    <div class="dx-prj-barre" role="img" aria-label="Avancement ${p} %"><span style="width:${p}%;background:${coul}"></span></div><p class="dx-prj-pc">${p} %</p>
+    ${signature(x.nom,x.cree,x.modifPar,x.maj,'Créé')}<div class="dx-prj-barre" role="img" aria-label="Avancement ${p} %"><span style="width:${p}%;background:${coul}"></span></div><p class="dx-prj-pc">${p} %</p>
     ${x.objectif?`<p>${esc(x.objectif)}</p>`:''}
-    ${(x.etapes||[]).length?`<ul class="dx-prj-et">${x.etapes.map(e=>`<li><button type="button" class="dx-prj-c${e.fait?' fait':''}" data-a="prj-etape" data-id="${esc(x.id)}" data-e="${esc(e.id)}" aria-label="${e.fait?'Rouvrir':'Marquer fait'} : ${esc(e.texte)}">${e.fait?'✓':''}</button><span class="${e.fait?'barre':''}">${esc(e.texte)}${e.date?` <em class="${!e.fait&&e.date<isoJ(new Date())?'neg':'dx-gris'}">· ${esc(jourCourt(e.date))}</em>`:''}</span></li>`).join('')}</ul>`:''}
+    ${(x.etapes||[]).length?`<ul class="dx-prj-et">${x.etapes.map(e=>`<li><button type="button" class="dx-prj-c${e.fait?' fait':''}" data-a="prj-etape" data-id="${esc(x.id)}" data-e="${esc(e.id)}" aria-label="${e.fait?'Rouvrir':'Marquer fait'} : ${esc(e.texte)}">${e.fait?'✓':''}</button><span class="${e.fait?'barre':''}">${esc(e.texte)}${e.date?` <em class="${!e.fait&&e.date<isoJ(new Date())?'neg':'dx-gris'}">· ${esc(jourCourt(e.date))}</em>`:''}${e.fait&&e.faitPar?` <em class="dx-gris">· fait par ${esc(e.faitPar)}${e.faitLe?', le '+esc(leSigne(e.faitLe)):''}</em>`:''}</span></li>`).join('')}</ul>`:''}
     ${x.bloquants?`<p class="dx-prj-bl">⚠️ ${esc(x.bloquants)}</p>`:''}
     <div class="dx-ligne"><button class="dx-btn petit" type="button" data-a="prj-modifier" data-id="${esc(x.id)}">Modifier</button>${peut?`<button class="dx-btn petit" type="button" data-a="prj-retirer" data-id="${esc(x.id)}">Retirer</button>`:''}</div></div>`;
 }
@@ -3410,8 +3425,10 @@ function sectionsRapport(mois){
   const lignesK=SERVICES_D.map(sv=>{
     let m=mois,k=kpiService(sv,mois);
     if(!k){const d=sv==='DEXA'?ETAT:(SVCD[sv]||lsGet('svc:'+sv,null));if(d&&d.annee){m=d.annee+'-'+String(d.numMois).padStart(2,'0');if(m<mois){k=kpiService(sv,m);derniers=derniers||!!k;}}}
-    return k?`<tr><td>${sv}${m!==mois?`<br><span class="dx-gris">${esc(libMois(m))}</span>`:''}</td><td>${k.n.toLocaleString('fr-FR')}</td><td>${pctR(k.tx)}${k.dp===null?'':` (${k.dp>=0?'+':'−'}${Math.abs(k.dp).toFixed(1).replace('.',',')} pt)`}</td><td>${hhR(k.tmt)}</td></tr>`:`<tr><td>${sv}</td><td colspan="3" class="dx-gris">pas encore de chiffres</td></tr>`;});
-  S.push({k:'recl',t:'Réclamations',h:`<table class="dx-rap-t"><tr><th>Service</th><th>Traitées</th><th>Dans les délais</th><th>Temps moyen</th></tr>${lignesK.join('')}</table><p class="dx-gris">Écart en points avec le même mois de l’année précédente.${derniers?' Les chiffres de ce mois ne sont pas encore importés : ce sont les derniers disponibles (mois indiqué sous le service).':''}</p>`});
+    // Écart et mois sur une seconde ligne : le tableau tient dans la largeur d'un téléphone (remarque du 09/11/2026)
+    const moisC=x=>versDate(x+'-01').toLocaleDateString('fr-FR',{month:'short',year:'numeric'});
+    return k?`<tr><td><b>${sv}</b>${m!==mois?`<br><span class="dx-gris">${esc(moisC(m))}</span>`:''}</td><td>${k.n.toLocaleString('fr-FR')}</td><td>${pctR(k.tx)}${k.dp===null?'':`<br><span class="dx-gris">${k.dp>=0?'+':'−'}${Math.abs(k.dp).toFixed(1).replace('.',',')} pt</span>`}</td><td>${hhR(k.tmt)}</td></tr>`:`<tr><td><b>${sv}</b></td><td colspan="3" class="dx-gris">pas encore de chiffres</td></tr>`;});
+  S.push({k:'recl',t:'Réclamations',h:`<table class="dx-rap-t dx-rap-k"><colgroup><col style="width:24%"><col style="width:22%"><col style="width:27%"><col style="width:27%"></colgroup><tr><th>Service</th><th>Traitées</th><th>Dans les délais</th><th>Temps moyen</th></tr>${lignesK.join('')}</table><p class="dx-gris">Écart en points avec le même mois de l’année précédente.${derniers?' Les chiffres de ce mois ne sont pas encore importés : ce sont les derniers disponibles (mois indiqué sous le service).':''}</p>`});
   // 4. Réunions
   const R=reunionsA().filter(x=>moisDe(x.date)===mois&&x.statut!=='annulee'),T=R.filter(x=>x.statut==='tenue');
   const ouvA=actionsOuvertes(),retA=ouvA.filter(o=>o.a.echeance&&o.a.echeance<isoJ(new Date()));
@@ -3438,12 +3455,12 @@ function rendreRapport(){
   let h=`<div class="dx-titre-vue">${tuileIc('rapport','p')}<div><h2>Rapport mensuel</h2><p>Le bilan du mois, préparé à partir de l’application</p></div></div>`;
   h+=`<div class="dx-mois"><button class="dx-btn petit" type="button" data-a="rap-mois" data-n="-1" aria-label="Mois précédent">‹</button><b>${esc(libMois(mois))}</b><button class="dx-btn petit" type="button" data-a="rap-mois" data-n="1" aria-label="Mois suivant">›</button></div>${mois===moisDe(auj)?'<p class="dx-gris">Mois en cours : bilan à la date d’aujourd’hui.</p>':''}`;
   if(!modA()){z.innerHTML=h+attenteMod();return;}
-  const S=sectionsRapport(mois),com=((modA().rapports||[]).find(r=>r.mois===mois)||{}).com||{};
+  const S=sectionsRapport(mois),rap=(modA().rapports||[]).find(r=>r.mois===mois)||{},com=rap.com||{};
   h+=`<div class="dx-ligne"><button class="dx-btn plein" type="button" data-a="rap-imprimer">Imprimer ou PDF</button><button class="dx-btn" type="button" data-a="rap-fichier">Partager le rapport</button></div>`;
   h+=`<form class="dx-rap-com" id="fRap"><div class="dx-rapport" id="rapportImprimable"><div class="dx-rap-tete"><b>CGIO – Centre d’ordonnancement</b><h2>Rapport mensuel · ${esc(libMois(mois))}</h2></div>`;
   h+=S.map(s=>`<section class="dx-rap-s"><h3>${esc(s.t)}</h3>${s.h}${admin?`<label class="dx-rap-lab" for="rapC_${s.k}">Commentaire</label><textarea id="rapC_${s.k}" data-k="${s.k}" rows="2" maxlength="3000" placeholder="Votre commentaire (facultatif)">${esc(com[s.k]||'')}</textarea>`:com[s.k]?`<p class="dx-rap-c">${esc(com[s.k]).replace(/\n/g,'<br>')}</p>`:''}</section>`).join('');
   h+=`<section class="dx-rap-s"><h3>Observations générales</h3>${admin?`<textarea id="rapC_gen" data-k="gen" rows="3" maxlength="3000" placeholder="Faits marquants, difficultés, propositions…">${esc(com.gen||'')}</textarea>`:com.gen?`<p class="dx-rap-c">${esc(com.gen).replace(/\n/g,'<br>')}</p>`:'<p class="dx-gris">—</p>'}</section>`;
-  h+=`<p class="dx-gris dx-rap-pied">Établi le ${esc(new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))} avec UNIVERS C.O. Chiffres calculés à partir des données de l’application.</p></div>`;
+  h+=`<p class="dx-gris dx-rap-pied">Établi le ${esc(new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))} avec UNIVERS C.O. Chiffres calculés à partir des données de l’application.</p>${Object.keys(com).length?signature(rap.modifPar,rap.maj,null,null,'Commentaires saisis'):''}</div>`;
   h+=admin?`<button class="dx-btn plein dx-large" type="submit">Enregistrer les commentaires</button>`:'';
   h+='</form>';
   z.innerHTML=h;
@@ -3455,7 +3472,7 @@ function fichierRapport(){
   const e=$('rapportImprimable');if(!e)return;
   const c=e.cloneNode(true);c.querySelectorAll('textarea').forEach(t=>{const p=document.createElement('p');p.className='dx-rap-c';p.textContent=t.value;if(t.value.trim())t.replaceWith(p);else t.remove();});
   c.querySelectorAll('label').forEach(l=>l.remove());
-  const css='body{font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111;max-width:780px;margin:24px auto;padding:0 16px}h2{font-size:20px;margin:4px 0 14px}h3{font-size:16px;margin:18px 0 6px;color:#0f2b46;border-bottom:1px solid #ccd;padding-bottom:3px}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #ccd;padding:4px 6px;text-align:left;font-size:13px}th{background:#eef1f5}.neg{color:#c2371f}.dx-gris{color:#667}.dx-rap-c{background:#f6f3e8;border-left:3px solid #c9a227;padding:6px 10px;white-space:pre-wrap}';
+  const css='body{font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111;max-width:780px;margin:24px auto;padding:0 16px}h2{font-size:20px;margin:4px 0 14px}h3{font-size:16px;margin:18px 0 6px;color:#0f2b46;border-bottom:1px solid #ccd;padding-bottom:3px}table{border-collapse:collapse;width:100%;margin:6px 0;table-layout:fixed}th,td{border:1px solid #ccd;padding:4px 6px;text-align:left;font-size:13px;vertical-align:top;overflow-wrap:anywhere;word-break:break-word;white-space:normal;text-transform:none;letter-spacing:normal}th{background:#eef1f5}.neg{color:#c2371f}.dx-gris{color:#667}.dx-rap-c{background:#f6f3e8;border-left:3px solid #c9a227;padding:6px 10px;white-space:pre-wrap}';
   const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rapport mensuel '+esc(libMois(ui.rapMois))+'</title><style>'+css+'</style></head><body>'+c.innerHTML+'</body></html>';
   remettreFichier(new Blob([html],{type:'text/html'}),'Rapport mensuel C.O – '+libMois(ui.rapMois)+'.html');
 }
