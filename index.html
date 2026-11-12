@@ -588,6 +588,88 @@ table.pq{border-collapse:collapse;font-size:10px;font-weight:700}
 /* Rapport · Réclamations : en-têtes sur deux lignes si besoin, jamais de chevauchement (09/11/2026) */
 .dx-rap-t th,.dx-rap-t td{vertical-align:top;white-space:normal;hyphens:none}
 .dx-rap-k td .dx-gris{font-size:11.5px}
+/* =====================================================================
+   TABLETTE ET PC (V3.5, 12/11/2026) — sur grand écran, l'application ne garde plus la colonne du téléphone.
+   Téléphone (< 768 px) : inchangé. Tablette (768–1099 px) : plus large, plus lisible, Accueil sur deux colonnes.
+   PC (≥ 1100 px) : menu latéral avec tous les modules, en-tête agrandi, contenu large, Accueil en colonnes.
+   ===================================================================== */
+.dx-nav .pc,.dx-nav-marque{display:none}
+.dx-nav-ic{display:contents}
+.dx-nav-plus .pc{display:none}
+@media (min-width:768px){
+  .dx-vue{max-width:980px;padding:16px 24px}
+  #v-accueil,#v-quarts,#v-equipe{max-width:980px}
+  .dx-barre{max-width:980px;padding:14px 24px 0;font-size:14px}
+  .dx-barre .dx-btn.petit{font-size:14px;padding:8px 16px}
+  .dx-carte{font-size:14.5px;padding:16px 18px;border-radius:12px}
+  .dx-carte h3{font-size:15.5px}
+  .dx-nav button{font-size:12px;max-width:140px}
+  .dx-nav button svg{width:26px;height:26px}
+  /* En-tête agrandi */
+  .dx-hero{padding:26px 28px;border-radius:18px;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end}
+  .dx-hero-logo{width:68px;height:68px;border-radius:16px}
+  .dx-marque-p{font-size:30px}
+  .dx-hero small{font-size:15px}
+  .dx-hero h2{font-size:28px}
+  .dx-hero p{font-size:15.5px}
+  .dx-titre-vue h2{font-size:22px}
+  .dx-titre-vue p{font-size:14px}
+  /* Accueil : les rubriques en deux colonnes */
+  #v-accueil{columns:2 340px;column-gap:16px}
+  #v-accueil>.dx-hero,#v-accueil>.dx-tout,#v-accueil>.dx-tuiles{column-span:all}
+  #v-accueil>.dx-carte{break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
+  .dx-tuiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .dx-tuile{font-size:12.5px}
+}
+@media (min-width:1100px){
+  :root{--nav-l:248px}
+  body[data-ecran="app"]{padding-bottom:0;padding-left:var(--nav-l)}
+  /* Menu latéral */
+  .dx-nav{top:0;bottom:0;right:auto;width:var(--nav-l);flex-direction:column;justify-content:flex-start;align-items:stretch;gap:1px;border-top:0;border-right:1px solid var(--line);padding:14px 12px 10px;overflow-y:auto}
+  .dx-nav .pc{display:flex}
+  .dx-nav .m{display:none}
+  .dx-nav-marque{display:flex;align-items:center;gap:12px;padding:2px 8px 12px}
+  .dx-nav-marque img{width:44px;height:44px;border-radius:12px;flex-shrink:0}
+  .dx-nav-marque b{display:block;font-size:17px;letter-spacing:.08em;color:var(--ink)}
+  .dx-nav-marque small{display:block;font-size:12px;color:var(--ink3)}
+  .dx-nav button{flex:0 0 auto;max-width:none;flex-direction:row;align-items:center;gap:12px;font-size:14.5px;padding:6px 10px;border-radius:10px;color:var(--ink2);text-align:left}
+  .dx-nav button svg{width:20px;height:20px;flex-shrink:0}
+  .dx-nav-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;flex-shrink:0;font-style:normal}
+  .dx-nav-ic svg{width:17px!important;height:17px!important}
+  .dx-nav button:hover{background:rgba(127,127,127,.09)}
+  .dx-nav button.on{background:rgba(42,120,214,.11);color:var(--blue)}
+  .dx-nav-sep{display:block!important;height:1px;background:var(--line);margin:6px 6px;flex-shrink:0}
+  .dx-nav-plus{margin-top:auto!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding-top:14px!important}
+  /* Contenu */
+  .dx-barre,.dx-vue,#v-accueil,#v-quarts,#v-equipe{max-width:1280px}
+  .dx-barre{padding:18px 36px 0;font-size:15px}
+  .dx-vue{padding:18px 36px 32px}
+  #v-donnees{padding:0 12px}
+  .dx-carte{font-size:15px;padding:18px 20px}
+  .dx-carte h3{font-size:16px}
+  /* En-tête : un vrai bandeau */
+  .dx-hero{min-height:210px;padding:32px 36px;border-radius:20px}
+  .dx-hero-logo{width:80px;height:80px;border-radius:18px}
+  .dx-marque-p{font-size:36px}
+  .dx-hero small{font-size:16px}
+  .dx-hero h2{font-size:32px}
+  .dx-hero p{font-size:16.5px}
+  .dx-titre-vue h2{font-size:25px}
+  .dx-titre-vue p{font-size:15px}
+  #v-accueil{columns:3 330px;column-gap:18px}
+  /* Le menu latéral remplace les tuiles des modules et le bouton « Menu » de la barre reste pour le compte */
+  #v-accueil>.dx-tuiles{display:none}
+  .dx-maj{left:calc(var(--nav-l) + 24px)}
+  .dx-toast{left:calc(50% + var(--nav-l) / 2)}
+  /* Formulaires : pas plus larges qu'une page */
+  .dx-vue .dx-form,.dx-vue form.dx-carte{max-width:760px}
+}
+@media (min-width:1600px){
+  :root{--nav-l:272px}
+  .dx-barre,.dx-vue,#v-accueil,#v-quarts,#v-equipe{max-width:1440px}
+  .dx-carte{font-size:15.5px}
+  .dx-nav button{font-size:15px}
+}
 </style>
 <script>
 // Témoin de démarrage : prévient la page d'accueil dès que la page s'exécute (elle relance l'ouverture sinon).
@@ -1381,7 +1463,7 @@ function appliquerEtat(e,deCache){
 const TABLEAU_VIERGE=$('dx-tableau').innerHTML;
 /** Services du Centre (02/11/2026) : DEXA (état général), DEXI et SDMR (chargés à la demande, gardés sur le téléphone). */
 /** Numéro affiché dans le menu : il permet de vérifier que le téléphone a bien pris la dernière version. */
-const VERSION_APP='34';
+const VERSION_APP='35';
 // Nom affiché : « V3.2 » pour la 32e version (05/11/2026, à sa demande)
 const VERSION_LIB='V'+VERSION_APP.slice(0,-1)+'.'+VERSION_APP.slice(-1);
 const SERVICES_D=['DEXA','DEXI','SDMR'];
@@ -1541,7 +1623,7 @@ function fermerMenu(){$('dx-menu').hidden=true;document.body.classList.remove('d
 const ROLES_LIB={admin:'Administrateur',hierarchie:'Hiérarchie (tout)',direction:'Directeur (sa direction)',agence:'Chef d\'agence (son agence)'};
 function renderMenu(){
   const m=ETAT&&ETAT.moi;if(!m){$('dxMenuCorps').innerHTML='';return;}
-  let h=`<section class="dx-carte"><h3>Aller à</h3><div class="dx-raccourcis">${[['orga','organigramme','Organigramme','#0f7a8a'],['vue','documents','Documents du service','#8a6d3b'],['vue','tablette','Tablettes','#1a9b5c']].concat(ETAT&&ETAT.mc?[['vue','journal','Journal d’activité','#5a6b7d'],['vue','annuaire','Annuaire','#3d6fd8'],['vue','reunion','Réunions','#14a3a3'],['vue','agenda','Agenda','#eb6834'],['vue','projets','Projets','#d4532a'],['vue','social','Vie du service','#e0457b'],['vue','rapport','Rapport mensuel','#0f7a8a'],['vue','assistant','Allô C.O','#7a5af0']]:[],m.role==='admin'?[['vue','stats','Statistiques d’utilisation','#c2410c']]:[]).map(([act,k,l,co])=>`<button type="button" class="dx-btn" data-a="${act}" data-v="${k}"><span class="dx-ic p" style="background:${co}">${svgI(k)}</span>${l}</button>`).join('')}</div></section>`;
+  let h=`<section class="dx-carte"><h3>Aller à</h3><div class="dx-raccourcis">${[['orga','organigramme','Organigramme','#0f7a8a'],['vue','documents','Documents du service','#8a6d3b'],['vue','tablette','Tablettes','#1a9b5c'],['vue','donnees','Données','#0f2b46']].concat(ETAT&&ETAT.mc?[['vue','journal','Journal d’activité','#5a6b7d'],['vue','annuaire','Annuaire','#3d6fd8'],['vue','reunion','Réunions','#14a3a3'],['vue','agenda','Agenda','#eb6834'],['vue','projets','Projets','#d4532a'],['vue','social','Vie du service','#e0457b'],['vue','rapport','Rapport mensuel','#0f7a8a'],['vue','assistant','Allô C.O','#7a5af0']]:[],m.role==='admin'?[['vue','stats','Statistiques d’utilisation','#c2410c']]:[]).map(([act,k,l,co])=>`<button type="button" class="dx-btn" data-a="${act}" data-v="${k}"><span class="dx-ic p" style="background:${co}">${svgI(k)}</span>${l}</button>`).join('')}</div></section>`;
   h+=`<section class="dx-carte"><h3>Mon compte</h3><p><b>${esc(m.nom)}</b> · ${esc(m.roleLib)}${m.perimetre?' · '+esc(libPerimetre(m)):''}<br><span class="dx-gris">Identifiant : ${esc(m.id)}</span></p>
     <div id="fidZone">${zoneFaceID()}</div>
     <div class="dx-ligne"><button class="dx-btn" type="button" data-a="changer-code">Changer mon code</button><button class="dx-btn" type="button" data-a="deconnexion">Se déconnecter</button></div></section>`;
@@ -1898,8 +1980,15 @@ function ecrirePlat(op,data,msgAttente){
 
 // ---------- navigation ----------
 function renderNav(){
-  const items=[['accueil','Accueil'],['quarts','Quarts'],['equipe','Équipe'],['donnees','Données'],['plus','Plus']];
-  $('dx-nav').innerHTML=items.map(([k,l])=>`<button type="button" class="${ui.vue===k?'on':''}" data-a="${k==='plus'?'menu':'vue'}" data-v="${k}">${svgI(k==='plus'?'plus':k)}<span>${l}</span></button>`).join('');
+  // Téléphone : 5 boutons en bas. PC (≥ 1100 px) : menu latéral avec tous les modules (les boutons « pc » ne s'affichent que là).
+  const items=[['accueil','Accueil'],['quarts','Quarts'],['equipe','Équipe'],['donnees','Données']];
+  const autres=[['journal','Journal d’activité',1],['tablette','Tablettes'],['annuaire','Annuaire',1],['reunion','Réunions',1],['agenda','Agenda',1],['projets','Projets',1],['social','Vie du service',1],
+    ['documents','Documents'],['rapport','Rapport mensuel',1],['assistant','Allô C.O',1],['organigramme','Organigramme']].filter(x=>!x[2]||accesMC());
+  if(estAdmin())autres.push(['stats','Statistiques']);
+  const bouton=(k,l,pc)=>`<button type="button" class="${ui.vue===k?'on':''}${pc?' pc':''}" ${k==='organigramme'?'data-a="orga"':`data-a="vue" data-v="${k}"`} title="${esc(l)}"><i class="dx-nav-ic" style="--c:${couleurMod(k)}">${svgI(k)}</i><span>${esc(l)}</span></button>`;
+  $('dx-nav').innerHTML=`<div class="dx-nav-marque pc"><img src="${(document.querySelector('#cxForm img')||{}).src||''}" alt="" width="40" height="40"><span><b>UNIVERS C.O</b><small>Centre d’ordonnancement</small></span></div>`
+    +items.map(([k,l])=>bouton(k,l)).join('')+'<span class="dx-nav-sep pc"></span>'+autres.map(([k,l])=>bouton(k,l,1)).join('')
+    +`<button type="button" class="dx-nav-plus" data-a="menu" data-v="plus" title="Menu">${svgI('plus')}<span class="m">Plus</span><span class="pc">Menu · mon compte</span></button>`;
 }
 function allerVue(v){
   if(!VUES.includes(v))return;
@@ -2016,6 +2105,7 @@ function rendreAccueil(){
     vieA().filter(x=>Date.now()-new Date(x.le).getTime()<3*864e5).slice(0,2).forEach(x=>lignes.push(`<div class="dx-li cliquable" data-a="vue" data-v="social"><span class="dx-emoji">${EMOJI_VIE[x.type]||'📌'}</span><span>${esc(x.type)}${x.titre?' : '+esc(x.titre):''}</span><span class="d">${esc(x.nom||'')}</span></div>`));
   }
   if(lignes.length)h+=`<div class="dx-carte"><h3>${tuileIc('agenda','p')}Aujourd’hui</h3>${lignes.join('')}</div>`;
+  h+=carteAgendaAccueil(iso);
   h+=carteMC();
   h+=chiffreService('DEXA');if(ETAT.mc)h+=chiffreService('DEXI')+chiffreService('SDMR');
   const modsV=MODULES.filter(m=>!['journal','annuaire','reunion','agenda','projets','social','rapport','assistant'].includes(m[0])||accesMC());
@@ -3200,10 +3290,23 @@ function rendreAgenda(){
 /** Lignes de la carte « Aujourd'hui » de l'Accueil. */
 function lignesAgendaAccueil(iso){
   if(!accesMC()||!AG)return [];
-  const L=elementsDuJour(iso).filter(e=>e.reu||e.ev).map(e=>`<div class="dx-li cliquable" data-a="vue" data-v="${e.reu?'reunion':'agenda'}"><span class="dx-emoji">${(TYPES_EV[e.type]||TYPES_EV.Autre)[1]}</span><span>${esc(e.titre)}</span><span class="d">${e.debut?esc(hFr(e.debut)):esc(e.type)}</span></div>`);
+  // Les réunions et événements sont dans la rubrique « Agenda et réunions » (carteAgendaAccueil) ; ici, seulement les actions en retard
+  const L=[];
   const r=actionsOuvertes().filter(o=>o.a.echeance&&o.a.echeance<iso).length;
   if(r)L.push(`<div class="dx-li cliquable" data-a="vue" data-v="reunion"><span class="dx-emoji">⏰</span><span><b>${r} action${r>1?'s':''} de réunion en retard</b></span><span class="d">Voir</span></div>`);
   return L;
+}
+
+/** Accueil : réunions et événements du jour seulement (remarque du 12/11/2026 : « juste le jour quand l'événement a lieu »).
+ *  Un événement sur plusieurs jours apparaît chaque jour jusqu'à sa fin. Rien ce jour-là : pas de rubrique. */
+function carteAgendaAccueil(iso){
+  if(!accesMC()||!AG)return '';
+  const L=[];
+  reunionsA().filter(x=>x.date===iso&&x.statut!=='annulee').forEach(x=>L.push({h:x.debut||'',fin:x.fin||'',type:'Réunion',titre:x.titre,lieu:x.lieu,etat:x.statut==='tenue'?'tenue':'',att:`data-a="ag-reu" data-id="${esc(x.id)}"`}));
+  evenementsA().filter(e=>e.date<=iso&&iso<=(e.fin||e.date)).forEach(e=>L.push({h:e.date===iso?(e.debut||''):'',type:e.type,titre:e.titre,lieu:e.lieu,etat:e.date<iso?'en cours':'',att:`data-a="ag-ev" data-id="${esc(e.id)}"`}));
+  if(!L.length)return '';
+  L.sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
+  return `<div class="dx-carte"><h3>${tuileIc('agenda','p')}Agenda du jour</h3>${L.map(e=>`<div class="dx-li cliquable" ${e.att}><span class="dx-emoji">${(TYPES_EV[e.type]||TYPES_EV.Autre)[1]}</span><span><b>${esc(e.titre)}</b><br><small class="dx-gris">${esc(e.type)}${e.lieu?' · '+esc(e.lieu):''}${e.etat?' · '+esc(e.etat):''}</small></span><span class="d">${e.h?esc(hFr(e.h))+(e.fin?'<br>'+esc(hFr(e.fin)):''):'Toute la journée'}</span></div>`).join('')}</div>`;
 }
 
 // ----- événements -----
@@ -3227,7 +3330,7 @@ document.addEventListener('click',ev=>{
   else if(a==='ag-sem'){ui.agJour=ajoute(ui.agJour,+b.dataset.n);ui.agMois=moisDe(ui.agJour);rendreAgenda();}
   else if(a==='ag-jour'){ui.agJour=b.dataset.j;rendreAgenda();}
   else if(a==='ag-nouveau'){ui.agEdit='nouveau';rendreAgenda();haut();}
-  else if(a==='ag-ev'){ui.agEdit=id;rendreAgenda();haut();}
+  else if(a==='ag-ev'){ui.agEdit=id;if(ui.vue!=='agenda')allerVue('agenda');else rendreAgenda();haut();}
   else if(a==='ag-annuler'){ui.agEdit=null;rendreAgenda();}
   else if(a==='ag-ics'){const e=evenementsA().find(x=>x.id===id);if(e)fichierIcs({uid:'ev-'+e.id,titre:e.titre,date:e.date,debut:e.debut,fin:e.fin,lieu:e.lieu,note:e.note});}
   else if(a==='ag-retirer'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmer le retrait';return;}b.disabled=true;ecrireAg('evenement-retirer',{id},'',null,()=>{ui.agEdit=null;});}
