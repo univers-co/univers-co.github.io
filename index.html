@@ -677,6 +677,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
 body{cursor:default}
 button,a[href],summary,label[for],select,[data-a],[role="button"],[role="tab"],.cliquable,input[type=checkbox],input[type=radio],input[type=file]{cursor:pointer}
 button:disabled,[aria-disabled="true"]{cursor:not-allowed}
+#impMsg{white-space:pre-line}
 </style>
 <script>
 // Témoin de démarrage : prévient la page d'accueil dès que la page s'exécute (elle relance l'ouverture sinon).
@@ -1471,7 +1472,7 @@ function appliquerEtat(e,deCache){
 const TABLEAU_VIERGE=$('dx-tableau').innerHTML;
 /** Services du Centre (02/11/2026) : DEXA (état général), DEXI et SDMR (chargés à la demande, gardés sur le téléphone). */
 /** Numéro affiché dans le menu : il permet de vérifier que le téléphone a bien pris la dernière version. */
-const VERSION_APP='37';
+const VERSION_APP='38';
 // Nom affiché : « V3.2 » pour la 32e version (05/11/2026, à sa demande)
 const VERSION_LIB='V'+VERSION_APP.slice(0,-1)+'.'+VERSION_APP.slice(-1);
 const SERVICES_D=['DEXA','DEXI','SDMR'];
@@ -1642,8 +1643,8 @@ function renderMenu(){
     const d=ETAT.dernierImport;
     h+=`<section class="dx-carte"><h3>Données</h3>
       <p>${ETAT.annee?`Le tableau de bord va jusqu'à <b>${MOIS_L[ETAT.numMois-1]} ${ETAT.annee}</b>.`:'Aucune donnée pour l\'instant.'}${d?`<br><span class="dx-gris">Dernier import : ${esc(d.mois)}, le ${esc(dateFr(d.le))} (${esc(d.nom)})</span>`:''}</p>
-      <p class="dx-gris">Chaque matin, l'application regarde si un nouveau RAPPORT_DEXA a été déposé dans son Google Drive et ajoute les mois terminés. Ce bouton le fait tout de suite.</p>
-      <button class="dx-btn plein" type="button" data-a="importer">Importer maintenant</button>
+      <p class="dx-gris">Quand un classeur est à jour dans Google Drive, importez-le : les mois qu'il contient remplacent ceux de l'application (les années précédentes sont gardées). Les classeurs ne sont jamais importés sans vous.</p>
+      <div class="dx-ligne">${['DEXA','DEXI','SDMR'].map(s=>`<button class="dx-btn plein" type="button" data-a="importer-svc" data-s="${s}">Importer ${s}_${new Date().getFullYear()}</button>`).join('')}</div>
       <div class="dx-msg" id="impMsg" hidden></div>${zoneImport()}
       ${ETAT.urlClasseur?`<p><a href="${esc(ETAT.urlClasseur)}" target="_blank" rel="noopener">Ouvrir le classeur des données</a></p>`:''}</section>`;
     h+=`<section class="dx-carte"><h3>Comptes</h3>${zoneComptes()}</section>`;
@@ -1753,12 +1754,27 @@ async function compteOp(op,d,msgAttente){
   try{const r=await appel('apiCompte',SESSION.jeton,newId(),op,d);ui.comptes=r;ui.edition=null;if(r.code)ui.codeMontre={code:r.code,pour:r.pour};renderMenu();toast(r.message||'Enregistré.');}
   catch(e){if(estSession(e))finSession();else showMsg('cptMsg',messageErreur(e),'bad');}
 }
+/** « Importer maintenant » (15/12/2026) : les classeurs DEXA_<année>, DEXI_<année> et SDMR_<année> du Drive, un par un ;
+ *  sans classeur DEXA, le dernier RAPPORT_DEXA du GMAO comme avant. « Remplacer » un mois d'un rapport garde l'ancien chemin. */
 async function importer(remplacer){
   const b=document.querySelector('[data-a="importer"]');if(b)b.disabled=true;
   showMsg('impMsg','Recherche du dernier RAPPORT_DEXA dans Google Drive, puis lecture… (jusqu\'à une minute)');
   try{const e=await appel('apiImporterDrive',SESSION.jeton,{remplacer:remplacer||[]});ui.import=e.import;appliquerEtat(e);renderMenu();showMsg('impMsg',e.message,e.import&&(e.import.ajoutes.length||e.import.remplaces.length)?'good':'');}
   catch(err){if(estSession(err))finSession();else showMsg('impMsg',messageErreur(err),'bad');}
   finally{const b2=document.querySelector('[data-a="importer"]');if(b2)b2.disabled=false;}
+}
+/** Un classeur à la fois, à la demande (15/12/2026) : « Importer DEXA », « Importer DEXI », « Importer SDMR ».
+ *  Sans classeur DEXA dans le Drive, « Importer DEXA » prend le dernier RAPPORT_DEXA du GMAO comme avant. */
+async function importerClasseur(svc){
+  const tous=[...document.querySelectorAll('[data-a="importer-svc"]')];tous.forEach(x=>x.disabled=true);
+  showMsg('impMsg',`Lecture du classeur ${svc}_${new Date().getFullYear()} dans Google Drive… (jusqu'à deux minutes)`);
+  let msg='',ok=false;
+  try{const e=await appel('apiImporterDrive',SESSION.jeton,{svc});appliquerEtat(e);const r=e.import||{};
+    if(r.absent&&svc==='DEXA'){const e2=await appel('apiImporterDrive',SESSION.jeton,{remplacer:[]});appliquerEtat(e2);ui.import=e2.import;msg=r.message+'\nRapport du GMAO : '+e2.message;ok=!!(e2.import&&(e2.import.ajoutes.length||e2.import.remplaces.length));}
+    else{msg=r.message||svc+' : fait.';ok=!!(r.ajoutes||[]).length;ui.import=(r.alertes||[]).length?{alertes:r.alertes.map(x=>svc+' · '+x)}:null;
+      if(ok&&svc!=='DEXA'){delete SVCD[svc];lsSet('svc:'+svc,null);chargerService(svc);}}}
+  catch(err){if(estSession(err)){finSession();return;}msg=svc+' : '+messageErreur(err);}
+  renderMenu();showMsg('impMsg',msg,ok?'good':'');
 }
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -1770,6 +1786,7 @@ document.addEventListener('click',async ev=>{
   else if(a==='fid-activer')activerFaceID();
   else if(a==='fid-retirer'){try{const r=await appel('apiRetirerFaceID',SESSION.jeton,b.dataset.k);ETAT.faceid=r.faceid;versPorte({dx:'faceid-oublie'});renderMenu();toast('Appareil retiré.');}catch(e){toast(messageErreur(e));}}
   else if(a==='importer')importer([]);
+  else if(a==='importer-svc')importerClasseur(b.dataset.s);
   else if(a==='remplacer'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmer';return;}importer([+b.dataset.m]);}
   else if(a==='comptes'){b.disabled=true;try{ui.comptes=await appelFiable('apiComptes',SESSION.jeton);renderMenu();}catch(e){toast(messageErreur(e));b.disabled=false;}}
   else if(a==='journal'){b.disabled=true;try{ui.journal=await appelFiable('apiJournal',SESSION.jeton);renderMenu();}catch(e){toast(messageErreur(e));b.disabled=false;}}
