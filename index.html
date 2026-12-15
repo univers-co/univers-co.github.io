@@ -670,6 +670,13 @@ table.pq{border-collapse:collapse;font-size:10px;font-weight:700}
   .dx-carte{font-size:15.5px}
   .dx-nav button{font-size:15px}
 }
+/* Curseur de saisie (V3.6, 13/11/2026) : seulement là où l'on peut écrire. Sur PC, la « navigation au curseur » (F7 dans Edge et Chrome)
+   faisait clignoter un curseur dans les textes non modifiables (ex. Statistiques « 0 h »). Flèche partout ailleurs, main sur ce qui se touche. */
+html,body,body *{caret-color:transparent}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([readonly]),textarea:not([readonly]),[contenteditable="true"],[contenteditable=""]{caret-color:auto!important;cursor:text}
+body{cursor:default}
+button,a[href],summary,label[for],select,[data-a],[role="button"],[role="tab"],.cliquable,input[type=checkbox],input[type=radio],input[type=file]{cursor:pointer}
+button:disabled,[aria-disabled="true"]{cursor:not-allowed}
 </style>
 <script>
 // Témoin de démarrage : prévient la page d'accueil dès que la page s'exécute (elle relance l'ouverture sinon).
@@ -974,7 +981,7 @@ const MOIS_LONG = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','A
 const CATS = __D.cats || ['Branchement cassé','Fuite robinet de prise','Traversée cassée','Fuite compteur','Défaillance compteur','Travaux divers','Autres actions'];
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('fr-FR');
-const pct = (x,d=1) => (x*100).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})+' %';
+const pct = (x,d=0) => (x*100).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})+' %';   // taux arrondis à l'unité (97,6 → 98 %), demande du 16/11/2026
 const hh = h => { if(h==null||!isFinite(h)) return '–'; const m=Math.round(h*60); return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'); };
 const sg = (v,d=1)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d).replace('.',',');
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -1053,13 +1060,13 @@ function renderCharts(){
   const vals=[...t26,...t25].filter(v=>v!==null); const lo=Math.floor(Math.min(...vals,99)-1);
   $('s2').textContent=`Un point orange signale un mois ${YEAR_CUR} sous 95 %.`;
   o=baseOpts(); o.interaction={mode:'index',intersect:false}; o.scales.y.min=Math.max(0,lo); o.scales.y.max=100; o.scales.y.ticks.callback=v=>v+' %';
-  o.plugins.tooltip={callbacks:{label:c=>`${c.dataset.label} : ${c.parsed.y.toFixed(1).replace('.',',')} %`}};
+  o.plugins.tooltip={callbacks:{label:c=>`${c.dataset.label} : ${Math.round(c.parsed.y)} %`}};
   draw('c2',{type:'line',data:{labels:MOIS,datasets:[
     {label:String(YEAR_PREV),data:t25,borderColor:grey,backgroundColor:grey,borderWidth:2,pointRadius:4,tension:.25,spanGaps:true},
     {label:String(YEAR_CUR),data:t26,borderColor:blue,backgroundColor:t26.map(v=>v!==null&&v<95?orange:blue),pointBackgroundColor:t26.map(v=>v!==null&&v<95?orange:blue),borderWidth:2.5,pointRadius:t26.map(v=>v!==null&&v<95?7:4),tension:.25,spanGaps:true}]},options:o});
   // 3 TMT par mois
   const T26=m26.map(a=>a.n?a.t/a.n:null), T25=m25.map(a=>a.n?a.t/a.n:null);
-  $('s3').textContent='Heures par demande, du début de la prise en charge à la clôture.';
+  $('s3').textContent='Durée du traitement de la demande, de la date de déclaration à la fin réelle des travaux.';
   o=baseOpts(); o.interaction={mode:'index',intersect:false}; o.scales.y.beginAtZero=true; o.scales.y.ticks.callback=v=>v+' h';
   o.plugins.tooltip={callbacks:{label:c=>`${c.dataset.label} : ${hh(c.parsed.y)}`}};
   draw('c3',{type:'line',data:{labels:MOIS,datasets:[
@@ -1067,7 +1074,7 @@ function renderCharts(){
     {label:String(YEAR_CUR),data:T26,borderColor:blue,backgroundColor:blue,borderWidth:2.5,pointRadius:4,tension:.25,spanGaps:true}]},options:o});
   // 7 TME par mois
   const E26=m26.map(a=>a.n?a.e/a.n:null), E25=m25.map(a=>a.n?a.e/a.n:null);
-  $('s7').textContent='Heures par demande, durée de l\'intervention terrain une fois l\'équipe sur place.';
+  $('s7').textContent='Durée de l\'intervention terrain une fois l\'équipe sur place.';
   o=baseOpts(); o.interaction={mode:'index',intersect:false}; o.scales.y.beginAtZero=true; o.scales.y.ticks.callback=v=>v+' h';
   o.plugins.tooltip={callbacks:{label:c=>`${c.dataset.label} : ${hh(c.parsed.y)}`}};
   draw('c7',{type:'line',data:{labels:MOIS,datasets:[
@@ -1106,7 +1113,7 @@ function renderAnomalies(){
     if(metric==='vol'){ o.scales.y.beginAtZero=true; o.scales.y.ticks.callback=v=>fmt(v); }
     else if(metric==='tx'){ const mn=Math.min(...[...z.s25,...z.s26].filter(v=>v!==null),100); o.scales.y.min=Math.max(0,Math.floor(mn-1)); o.scales.y.max=100; o.scales.y.ticks.callback=v=>v+' %'; }
     else { o.scales.y.beginAtZero=true; o.scales.y.ticks.callback=v=>v+' h'; }
-    const f=metric==='vol'?fmt:(metric==='tx'?(v=>v.toFixed(1).replace('.',',')+' %'):hh);
+    const f=metric==='vol'?fmt:(metric==='tx'?(v=>Math.round(v)+' %'):hh);
     o.plugins.tooltip={callbacks:{label:c=>`${c.dataset.label} : ${f(c.parsed.y)}`}};
     const type=metric==='vol'?'bar':'line';
     const ds=(label,data,color)=>metric==='vol'?{label,data,backgroundColor:color,borderRadius:2}:{label,data,borderColor:color,backgroundColor:color,borderWidth:2,pointRadius:2.5,tension:.25,spanGaps:true};
@@ -1370,7 +1377,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const MOIS_L=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 function lsGet(k,d){try{const v=localStorage.getItem('dx.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem('dx.'+k);else localStorage.setItem('dx.'+k,JSON.stringify(v));}catch(e){}}
-function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,3200);}
+// Un message long (ex. « Attention : cet IMEI est déjà enregistré… ») reste affiché le temps de le lire
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,Math.min(9000,Math.max(3200,String(t||'').length*60)));}
 // Nouvelle version prête (appelée par l'enregistrement du service de cache) : bandeau, rechargement au toucher
 window.dxNouvelleVersion=function(){if($('dxMaj'))return;const d=document.createElement('div');d.id='dxMaj';d.className='dx-maj';d.setAttribute('role','status');
   d.innerHTML='<span>Nouvelle version d’UNIVERS C.O disponible</span><button type="button" class="dx-btn plein">Mettre à jour</button>';
@@ -1463,7 +1471,7 @@ function appliquerEtat(e,deCache){
 const TABLEAU_VIERGE=$('dx-tableau').innerHTML;
 /** Services du Centre (02/11/2026) : DEXA (état général), DEXI et SDMR (chargés à la demande, gardés sur le téléphone). */
 /** Numéro affiché dans le menu : il permet de vérifier que le téléphone a bien pris la dernière version. */
-const VERSION_APP='35';
+const VERSION_APP='36';
 // Nom affiché : « V3.2 » pour la 32e version (05/11/2026, à sa demande)
 const VERSION_LIB='V'+VERSION_APP.slice(0,-1)+'.'+VERSION_APP.slice(-1);
 const SERVICES_D=['DEXA','DEXI','SDMR'];
@@ -2064,7 +2072,7 @@ function chiffreService(sv){
   const tx=a.d/a.n*100,dp=b.n?tx-b.d/b.n*100:null,tmt=a.t/a.n,hh=h=>Math.floor(h)+' h '+String(Math.round((h%1)*60)).padStart(2,'0');
   const per=sv!=='DEXA'?'':ETAT.moi.role==='direction'?' · Direction '+ETAT.moi.perimetre:ETAT.moi.role==='agence'?' · '+ETAT.moi.perimetre:'';
   return `<div class="dx-carte cliquable" data-a="vue" data-v="donnees" data-svc="${sv}"><h3>${tuileIc('donnees','p')}Réclamations ${sv} · ${MOIS_L[m-1]} ${an}${esc(per)}</h3>
-    <div class="dx-kpis"><div><b>${a.n.toLocaleString('fr-FR')}</b><span>traitées</span></div><div><b>${tx.toFixed(1).replace('.',',')} %</b><span>dans les délais${dp===null?'':` <em class="${dp>=0?'pos':'neg'}">${dp>=0?'▲':'▼'} ${Math.abs(dp).toFixed(1).replace('.',',')}</em>`}</span></div><div><b>${hh(tmt)}</b><span>temps moyen</span></div></div></div>`;
+    <div class="dx-kpis"><div><b>${a.n.toLocaleString('fr-FR')}</b><span>traitées</span></div><div><b>${Math.round(tx)} %</b><span>dans les délais${dp===null?'':` <em class="${dp>=0?'pos':'neg'}">${dp>=0?'▲':'▼'} ${Math.abs(dp).toFixed(1).replace('.',',')}</em>`}</span></div><div><b>${hh(tmt)}</b><span>temps moyen</span></div></div></div>`;
 }
 function rendreAccueil(){
   const now=new Date(),iso=isoJ(now),prenom=String(ETAT.moi.nom||'').split(/\s+/)[0];
@@ -3488,7 +3496,7 @@ function kpiService(sv,mois){
   return {n:a.n,tx:a.d/a.n*100,dp:b.n?a.d/a.n*100-b.d/b.n*100:null,tmt:a.t/a.n};
 }
 const hhR=h=>Math.floor(h)+' h '+String(Math.round((h%1)*60)).padStart(2,'0');
-const pctR=x=>x.toFixed(1).replace('.',',')+' %';
+const pctR=x=>Math.round(x)+' %';   // taux arrondis à l'unité (16/11/2026)
 /** Notes de la Main courante pour le rapport : lues sur 90 ou 365 jours selon le mois choisi (sans toucher au filtre de la Main courante). */
 ui.rapMC=null;ui.rapMCCharge=false;
 function notesRapport(mois){
