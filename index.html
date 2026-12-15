@@ -1471,7 +1471,7 @@ function appliquerEtat(e,deCache){
 const TABLEAU_VIERGE=$('dx-tableau').innerHTML;
 /** Services du Centre (02/11/2026) : DEXA (état général), DEXI et SDMR (chargés à la demande, gardés sur le téléphone). */
 /** Numéro affiché dans le menu : il permet de vérifier que le téléphone a bien pris la dernière version. */
-const VERSION_APP='36';
+const VERSION_APP='37';
 // Nom affiché : « V3.2 » pour la 32e version (05/11/2026, à sa demande)
 const VERSION_LIB='V'+VERSION_APP.slice(0,-1)+'.'+VERSION_APP.slice(-1);
 const SERVICES_D=['DEXA','DEXI','SDMR'];
@@ -3445,6 +3445,12 @@ function formProjet(x){
 }
 
 // ================= VIE DU SERVICE =================
+/** Réaction proposée selon le type de message (15/12/2026 : pas de « Bravo » sous des condoléances).
+ *  [emoji, libellé du bouton, message à l'envoi, message au retrait] */
+const REACTION_VIE={'Condoléances':['🙏','Soutien','🙏 Message de soutien envoyé.','Soutien retiré.'],'Annonce':['👍','Vu','👍 Noté.','Retiré.'],'Événement':['👍','Vu','👍 Noté.','Retiré.'],
+  'Naissance':['🎉','Félicitations','🎉 Félicitations envoyées.','Félicitations retirées.'],'Mariage':['🎉','Félicitations','🎉 Félicitations envoyées.','Félicitations retirées.'],
+  'Bienvenue':['👋','Bienvenue','👋 Bienvenue envoyée.','Retiré.']};
+const reactionVie=t=>REACTION_VIE[t]||['👏','Bravo','👏 Bravo envoyé.','Bravo retiré.'];
 const EMOJI_VIE={'Annonce':'📣','Bienvenue':'👋','Bravo':'👏','Naissance':'👶','Mariage':'💍','Promotion':'🎖️','Départ à la retraite':'🌅','Condoléances':'🕊️','Événement':'🎉'};
 /** Anniversaires des n prochains jours (aujourd'hui compris), d'après les fiches de l'Équipe (jour et mois seulement). */
 function anniversaires(n){
@@ -3469,7 +3475,7 @@ function carteVie(x){
   return `<div class="dx-carte dx-vie"><p class="dx-vie-t"><span class="dx-vie-e">${EMOJI_VIE[x.type]||'📌'}</span><b>${esc(x.type)}</b><span class="dx-gris"> · ${esc(new Date(x.le).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))} · ${esc(x.nom||'')}</span></p>
     ${x.titre?`<h3>${esc(x.titre)}</h3>`:''}${con?`<p class="dx-gris">Pour ${esc(con.nom)}</p>`:''}${x.texte?`<p class="dx-vie-x">${esc(x.texte).replace(/\n/g,'<br>')}</p>`:''}
     ${x.photo?(ph?`<img class="dx-vie-img" src="${ph}" alt="Photo du message">`:`<button class="dx-btn petit" type="button" data-a="vie-photo" data-id="${esc(x.id)}">📷 Voir la photo</button>`):''}
-    <div class="dx-ligne"><button class="dx-btn petit${jai?' plein':''}" type="button" data-a="vie-bravo" data-id="${esc(x.id)}" aria-pressed="${jai}">👏 Bravo${b.length?' · '+b.length:''}</button>${peut?`<button class="dx-btn petit" type="button" data-a="vie-retirer" data-id="${esc(x.id)}">Retirer</button>`:''}</div></div>`;
+    <div class="dx-ligne"><button class="dx-btn petit${jai?' plein':''}" type="button" data-a="vie-bravo" data-id="${esc(x.id)}" aria-pressed="${jai}">${reactionVie(x.type)[0]} ${reactionVie(x.type)[1]}${b.length?' · '+b.length:''}</button>${peut?`<button class="dx-btn petit" type="button" data-a="vie-retirer" data-id="${esc(x.id)}">Retirer</button>`:''}</div></div>`;
 }
 function formVie(){
   const T=(modA()&&modA().typesVie)||Object.keys(EMOJI_VIE);
@@ -3763,7 +3769,8 @@ document.addEventListener('click',ev=>{
   else if(a==='prj-et-moins'){const l=b.closest('.dx-prj-l');if(l)l.remove();}
   else if(a==='vie-nouveau'){ui.vieForm=true;rendreVie();}
   else if(a==='vie-annuler'){ui.vieForm=false;rendreVie();}
-  else if(a==='vie-bravo')ecrireMod('vie-bravo',{id:b.dataset.id});
+  else if(a==='vie-bravo'){const x=vieA().find(v=>v.id===b.dataset.id),R=reactionVie(x&&x.type),deja=!!(x&&(x.bravos||[]).includes(ETAT.moi.id));
+    ecrireMod('vie-bravo',{id:b.dataset.id}).then(ok=>{if(ok)toast(deja?R[3]:R[2]);});}
   else if(a==='vie-retirer'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmer le retrait';return;}ecrireMod('vie-retirer',{id:b.dataset.id});}
   else if(a==='vie-photo')voirPhotoVie(b.dataset.id);
   else if(a==='rap-mois'){ui.rapMois=moisPlus(ui.rapMois,+b.dataset.n);rendreRapport();}
